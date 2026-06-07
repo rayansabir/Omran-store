@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Omran Store | Items</title>
+<meta name="theme-color" content="#7C22D6">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="nav">
+    <a class="brand" href="index.html"><div class="logo">OS</div><div>Omran Store</div></a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="items.html">Items</a>
+      <a href="order.html">Order</a>
+      <a href="track.html">Track</a>
+      <a href="admin.html">Admin</a>
+    </nav>
+  </div>
+</header>
+
+<section>
+  <h2>Items</h2>
+  <p class="muted">Choose item, check details, then go to order page.</p>
+  <input id="searchInput" class="search" placeholder="Search product or code, example #10001" oninput="renderItems()">
+  <div class="filters">
+    <button class="chip active" onclick="setCategory('All', this)">All</button>
+    <button class="chip" onclick="setCategory('Phones', this)">Phones</button>
+    <button class="chip" onclick="setCategory('Laptops', this)">Laptops</button>
+    <button class="chip" onclick="setCategory('Accessories', this)">Accessories</button>
+    <button class="chip" onclick="setCategory('Covers', this)">Covers</button>
+    <button class="chip" onclick="setCategory('Screens', this)">Screens</button>
+    <button class="chip" onclick="setCategory('TV', this)">TV Accessories</button>
+  </div>
+  <div id="itemGrid" class="grid"></div>
+</section>
+
+<footer>
+  <h3>Omran Store</h3>
+  <p>Phones • Laptops • Accessories • Covers • Screens • TV Accessories • Delivery</p>
+  <p>WhatsApp: +9647504340858</p>
+  <p>All Rights Reserved © 2026</p>
+</footer>
+<script src="app.js"></script>
+<script>
+let currentCategory = "All";
+function setCategory(cat, btn){
+  currentCategory = cat;
+  document.querySelectorAll(".chip").forEach(c=>c.classList.remove("active"));
+  btn.classList.add("active");
+  renderItems();
+}
+function productCard(p){
+  return `<div class="card">
+    <div class="product-img">${renderIcon(p.icon)}</div>
+    <div class="code">${p.code}</div>
+    <h3>${p.name}</h3>
+    <p class="muted">${p.details}</p>
+    <div class="price">${moneyText(p.price)}</div>
+    <span class="tag">In Stock</span><br>
+    <button class="btn btn-primary" onclick="openItem('${p.code}')">View Details</button>
+  </div>`;
+}
+function renderItems(){
+  const q = (document.getElementById("searchInput").value || "").toLowerCase();
+  const items = getProducts().filter(p => {
+    const cat = currentCategory === "All" || p.category === currentCategory;
+    const search = p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q) || p.details.toLowerCase().includes(q);
+    return cat && search;
+  });
+  document.getElementById("itemGrid").innerHTML = items.map(productCard).join("");
+}
+renderItems();
+</script>
+</body>
+</html>

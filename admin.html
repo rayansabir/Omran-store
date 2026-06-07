@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Omran Store | Admin</title>
+<meta name="theme-color" content="#7C22D6">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="nav">
+    <a class="brand" href="index.html"><div class="logo">OS</div><div>Omran Store</div></a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="items.html">Items</a>
+      <a href="order.html">Order</a>
+      <a href="track.html">Track</a>
+      <a href="admin.html">Admin</a>
+    </nav>
+  </div>
+</header>
+
+<section>
+  <h2>Admin Page</h2>
+  <p class="muted">Login page, management, posting, and tracking section selected.</p>
+
+  <div id="loginBox" class="card">
+    <form>
+      <div><label>Admin Username</label><input id="adminUser" placeholder="admin"></div>
+      <div><label>Admin Password</label><input id="adminPass" type="password" placeholder="1234"></div>
+      <button type="button" class="btn btn-primary" onclick="adminLogin()">Login</button>
+    </form>
+    <p class="muted">Default login: <b>admin</b> / <b>1234</b></p>
+  </div>
+
+  <div id="adminPanel" class="admin-panel">
+    <div class="card">
+      <button class="btn btn-outline" onclick="showAdminTab('products')">Posting / Products</button>
+      <button class="btn btn-outline" onclick="showAdminTab('orders')">Tracking Orders</button>
+      <button class="btn btn-danger" onclick="adminLogout()">Logout</button>
+    </div>
+
+    <div id="productsTab">
+      <div class="two-col" style="margin-top:18px">
+        <div class="card">
+          <h2 style="font-size:26px">Add Product / Post</h2>
+          <form>
+            <div><label>Item ID Code</label><input id="adminCode" placeholder="#10009"></div>
+            <div><label>Product Name</label><input id="adminName" placeholder="Product name"></div>
+            <div>
+              <label>Category</label>
+              <select id="adminCategory">
+                <option>Phones</option><option>Laptops</option><option>Accessories</option>
+                <option>Covers</option><option>Screens</option><option>TV</option>
+              </select>
+            </div>
+            <div><label>Price</label><input id="adminPrice" placeholder="25,000 IQD"></div>
+            <div><label>Details</label><textarea id="adminDetails" placeholder="Color, size, storage, speciality..."></textarea></div>
+            <div><label>Emoji or Image URL</label><input id="adminIcon" placeholder="📱 or https://image-link.jpg"></div>
+            <div><label>Most Seller Item?</label><select id="adminSeller"><option value="false">No</option><option value="true">Yes</option></select></div>
+            <button type="button" class="btn btn-primary" onclick="addAdminProduct()">Add to Website</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2 style="font-size:26px">Products</h2>
+          <div id="adminList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="ordersTab" style="display:none;margin-top:18px">
+      <div class="card">
+        <h2 style="font-size:26px">Tracking Management</h2>
+        <p class="muted">Select status for each order.</p>
+        <div id="ordersList"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <h3>Omran Store</h3>
+  <p>Phones • Laptops • Accessories • Covers • Screens • TV Accessories • Delivery</p>
+  <p>WhatsApp: +9647504340858</p>
+  <p>All Rights Reserved © 2026</p>
+</footer>
+<script src="app.js"></script>
+<script>
+function adminLogin(){
+  const user = document.getElementById("adminUser").value.trim();
+  const pass = document.getElementById("adminPass").value.trim();
+  if(user === ADMIN_USERNAME && pass === ADMIN_PASSWORD){
+    localStorage.setItem("omranAdminLoggedIn","yes");
+    showAdminPanel();
+  } else alert("Wrong admin username or password.");
+}
+function adminLogout(){
+  localStorage.removeItem("omranAdminLoggedIn");
+  document.getElementById("loginBox").style.display = "block";
+  document.getElementById("adminPanel").style.display = "none";
+}
+function showAdminPanel(){
+  document.getElementById("loginBox").style.display = "none";
+  document.getElementById("adminPanel").style.display = "block";
+  renderAdminList();
+  renderOrdersList();
+}
+function showAdminTab(tab){
+  document.getElementById("productsTab").style.display = tab === "products" ? "block" : "none";
+  document.getElementById("ordersTab").style.display = tab === "orders" ? "block" : "none";
+  renderOrdersList();
+}
+function addAdminProduct(){
+  const code = document.getElementById("adminCode").value.trim();
+  const name = document.getElementById("adminName").value.trim();
+  const category = document.getElementById("adminCategory").value;
+  const price = document.getElementById("adminPrice").value.trim();
+  const details = document.getElementById("adminDetails").value.trim();
+  const icon = document.getElementById("adminIcon").value.trim() || "📦";
+  const seller = document.getElementById("adminSeller").value === "true";
+  if(!code || !name || !price || !details){ alert("Please fill code, name, price and details."); return; }
+  const products = getProducts();
+  if(products.some(p => p.code.toLowerCase() === code.toLowerCase())){ alert("This Item ID already exists."); return; }
+  products.unshift({code,name,category,price,details,icon,seller});
+  saveProducts(products);
+  renderAdminList();
+  alert("Product added.");
+}
+function deleteProduct(code){
+  if(!confirm("Delete this product?")) return;
+  saveProducts(getProducts().filter(p=>p.code!==code));
+  renderAdminList();
+}
+function renderAdminList(){
+  document.getElementById("adminList").innerHTML = getProducts().map(p=>`
+    <div class="admin-row">
+      <div><b>${p.code}</b> - ${p.name}<br><span class="muted">${p.category} • ${p.price} ${p.seller ? "• Most Seller":""}</span></div>
+      <button class="btn btn-danger" onclick="deleteProduct('${p.code}')">Delete</button>
+    </div>
+  `).join("");
+}
+function updateOrderStatus(orderId, status){
+  const orders = getOrders();
+  const order = orders.find(o=>o.orderId===orderId);
+  if(order){ order.status = status; saveOrders(orders); renderOrdersList(); }
+}
+function renderOrdersList(){
+  const orders = getOrders();
+  if(!orders.length){
+    document.getElementById("ordersList").innerHTML = `<p class="muted">No orders yet.</p>`;
+    return;
+  }
+  document.getElementById("ordersList").innerHTML = orders.map(o=>`
+    <div class="admin-row">
+      <div>
+        <b>${o.orderId}</b> - ${o.name}<br>
+        <span class="muted">${o.phone} • ${o.itemCode} • ${o.status}</span>
+      </div>
+      <select onchange="updateOrderStatus('${o.orderId}', this.value)">
+        ${statusSteps().map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}
+      </select>
+    </div>
+  `).join("");
+}
+if(localStorage.getItem("omranAdminLoggedIn")==="yes") showAdminPanel();
+</script>
+</body>
+</html>

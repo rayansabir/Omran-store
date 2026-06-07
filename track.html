@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Omran Store | Track Order</title>
+<meta name="theme-color" content="#7C22D6">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="nav">
+    <a class="brand" href="index.html"><div class="logo">OS</div><div>Omran Store</div></a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="items.html">Items</a>
+      <a href="order.html">Order</a>
+      <a href="track.html">Track</a>
+      <a href="admin.html">Admin</a>
+    </nav>
+  </div>
+</header>
+
+<section>
+  <h2>Tracking Order Page</h2>
+  <p class="muted">Tracking live order status. In this version, it reads orders saved in this browser. Firebase makes it real live for all devices later, because naturally the internet demands tribute.</p>
+  <div class="card">
+    <input id="trackInput" placeholder="Enter Order Number or Phone Number">
+    <br><br>
+    <button class="btn btn-primary" onclick="trackOrderPage()">Track Order</button>
+    <div id="trackResult" class="timeline"></div>
+  </div>
+</section>
+
+<footer>
+  <h3>Omran Store</h3>
+  <p>Phones • Laptops • Accessories • Covers • Screens • TV Accessories • Delivery</p>
+  <p>WhatsApp: +9647504340858</p>
+  <p>All Rights Reserved © 2026</p>
+</footer>
+<script src="app.js"></script>
+<script>
+function trackOrderPage(){
+  const value = document.getElementById("trackInput").value.trim().toLowerCase();
+  const result = document.getElementById("trackResult");
+  if(!value){ alert("Enter order number or phone number."); return; }
+  const order = getOrders().find(o => o.orderId.toLowerCase() === value || o.phone.toLowerCase() === value);
+  if(!order){
+    result.innerHTML = `<div class="card"><b>No order found.</b><p class="muted">Check order number or phone number.</p></div>`;
+    return;
+  }
+  result.innerHTML = `
+    <div class="card">
+      <b>Order ID:</b> ${order.orderId}<br>
+      <b>Name:</b> ${order.name}<br>
+      <b>Phone:</b> ${order.phone}<br>
+      <b>Item:</b> ${order.itemCode}<br>
+      <b>Status:</b> ${order.status}
+    </div>
+    ${renderTimeline(order.status)}
+  `;
+}
+</script>
+</body>
+</html>

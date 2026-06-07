@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Omran Store | Item Details</title>
+<meta name="theme-color" content="#7C22D6">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="nav">
+    <a class="brand" href="index.html"><div class="logo">OS</div><div>Omran Store</div></a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="items.html">Items</a>
+      <a href="order.html">Order</a>
+      <a href="track.html">Track</a>
+      <a href="admin.html">Admin</a>
+    </nav>
+  </div>
+</header>
+
+<section>
+  <div id="itemDetails"></div>
+</section>
+
+<footer>
+  <h3>Omran Store</h3>
+  <p>Phones • Laptops • Accessories • Covers • Screens • TV Accessories • Delivery</p>
+  <p>WhatsApp: +9647504340858</p>
+  <p>All Rights Reserved © 2026</p>
+</footer>
+<script src="app.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const code = params.get("code");
+const p = getProductByCode(code);
+const box = document.getElementById("itemDetails");
+if(!p){
+  box.innerHTML = `<div class="card"><h2>Item Not Found</h2><p class="muted">This item code does not exist.</p><a class="btn btn-primary" href="items.html">Back to Items</a></div>`;
+}else{
+  box.innerHTML = `
+    <div class="two-col">
+      <div class="card"><div class="product-img" style="height:360px">${renderIcon(p.icon)}</div></div>
+      <div class="card">
+        <div class="code">${p.code}</div>
+        <h2>${p.name}</h2>
+        <div class="price">${p.price}</div>
+        <span class="tag">In Stock</span>
+        <h3>Details</h3>
+        <p class="muted">${p.details}</p>
+        <p><b>Category:</b> ${p.category}</p>
+        <a class="btn btn-primary" href="order.html?code=${encodeURIComponent(p.code)}">Order This Item</a>
+        <a class="btn btn-outline" href="items.html" style="margin-left:8px">Back to Items</a>
+      </div>
+    </div>`;
+}
+</script>
+</body>
+</html>

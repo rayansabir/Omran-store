@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Omran Store | Order</title>
+<meta name="theme-color" content="#7C22D6">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="nav">
+    <a class="brand" href="index.html"><div class="logo">OS</div><div>Omran Store</div></a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="items.html">Items</a>
+      <a href="order.html">Order</a>
+      <a href="track.html">Track</a>
+      <a href="admin.html">Admin</a>
+    </nav>
+  </div>
+</header>
+
+<section>
+  <h2>Order Page</h2>
+  <p class="muted">Ordering details and send to WhatsApp.</p>
+  <div class="two-col">
+    <div class="card">
+      <form>
+        <div><label>Name</label><input id="customerName" placeholder="Customer name"></div>
+        <div><label>Phone</label><input id="customerPhone" placeholder="0750xxxxxxx"></div>
+        <div><label>Item ID Code</label><input id="itemCode" placeholder="#10001"></div>
+        <div><label>Details</label><textarea id="details" placeholder="Color, size, storage, speciality, notes..."></textarea></div>
+        <div><label>Address</label><textarea id="address" placeholder="City, area, street, nearest place..."></textarea></div>
+        <div><label>Current GPS Google Maps Location</label><input id="gpsLink" placeholder="Click Get My Location" readonly></div>
+        <button type="button" class="btn btn-outline" onclick="getLocation()">Get My Location</button>
+        <button type="button" class="btn btn-primary" onclick="sendOrder()">Send Order to WhatsApp</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2 style="font-size:26px">Order Timeline</h2>
+      <div class="timeline" id="orderTimeline"></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <h3>Omran Store</h3>
+  <p>Phones • Laptops • Accessories • Covers • Screens • TV Accessories • Delivery</p>
+  <p>WhatsApp: +9647504340858</p>
+  <p>All Rights Reserved © 2026</p>
+</footer>
+<script src="app.js"></script>
+<script>
+document.getElementById("orderTimeline").innerHTML = renderTimeline("Create Request Order");
+const params = new URLSearchParams(location.search);
+const code = params.get("code");
+if(code){
+  const p = getProductByCode(code);
+  document.getElementById("itemCode").value = code;
+  if(p) document.getElementById("details").value = `${p.name} - ${p.details}`;
+}
+</script>
+</body>
+</html>

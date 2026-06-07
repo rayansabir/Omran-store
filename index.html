@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Omran Store | Home</title>
+<meta name="theme-color" content="#7C22D6">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="nav">
+    <a class="brand" href="index.html"><div class="logo">OS</div><div>Omran Store</div></a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="items.html">Items</a>
+      <a href="order.html">Order</a>
+      <a href="track.html">Track</a>
+      <a href="admin.html">Admin</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div>
+      <h1>Omran Store</h1>
+      <p>Phones • Laptops • Accessories • Covers • Screen Protectors • TV Accessories • Delivery</p>
+      <a class="btn btn-white" href="items.html">Shop Items</a>
+      <a class="btn btn-outline" style="color:white;border-color:white;margin-left:8px" href="track.html">Track Order</a>
+    </div>
+    <div class="hero-card">
+      <h2 style="color:white">عمران ستور</h2>
+      <p>Order by item code like <b>#10001</b>, send GPS location, and track order status.</p>
+      <a class="btn btn-white" href="https://wa.me/9647504340858" target="_blank">WhatsApp +9647504340858</a>
+    </div>
+  </div>
+</div>
+
+<section>
+  <h2>Most Seller Items</h2>
+  <p class="muted">Best items shown first, because customers love shortcuts almost as much as they love asking “last price?”</p>
+  <div id="bestSellerGrid" class="grid"></div>
+</section>
+
+<section>
+  <h2>All Items</h2>
+  <input id="homeSearch" class="search" placeholder="Search by name or code, example #10001" oninput="renderHomeItems()">
+  <div id="homeGrid" class="grid"></div>
+</section>
+
+<footer>
+  <h3>Omran Store</h3>
+  <p>Phones • Laptops • Accessories • Covers • Screens • TV Accessories • Delivery</p>
+  <p>WhatsApp: +9647504340858</p>
+  <p>All Rights Reserved © 2026</p>
+</footer>
+<script src="app.js"></script>
+<script>
+function productCard(p){
+  return `<div class="card">
+    <div class="product-img">${renderIcon(p.icon)}</div>
+    <div class="code">${p.code}</div>
+    <h3>${p.name}</h3>
+    <p class="muted">${p.details}</p>
+    <div class="price">${moneyText(p.price)}</div>
+    <span class="tag">In Stock</span><br>
+    <button class="btn btn-primary" onclick="openItem('${p.code}')">View Details</button>
+  </div>`;
+}
+function renderHomeItems(){
+  const q = (document.getElementById("homeSearch").value || "").toLowerCase();
+  const items = getProducts().filter(p => p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q));
+  document.getElementById("homeGrid").innerHTML = items.map(productCard).join("");
+}
+document.getElementById("bestSellerGrid").innerHTML = getProducts().filter(p=>p.seller).slice(0,6).map(productCard).join("");
+renderHomeItems();
+</script>
+</body>
+</html>
